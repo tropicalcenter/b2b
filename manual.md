@@ -126,7 +126,7 @@ O cálculo de conversão entre valor em Reais (R$) e Pontos é definido pela con
 | **Escritório** | Cadeira Ergonômica Presidente Premium | 196.633 pts | Não |
 | **Escritório** | Ar Condicionado 18.000 BTU | 223.300 pts | Não |
 | **Lazer** | Cafeteira Expresso Super Automática Oster | 209.967 pts | Não |
-| **Lazer** | Cervejeira Premium 100L | 183.300 pts | Não |
+| **Lazer** | Cervejeira Infinity Mul Dig 92L 127V Preto Fischer | 183.300 pts | Não |
 | **Lazer** | Parrilla Gourmet Inox com Tijolos Refratários | 260.000 pts | ⭐ Sim |
 
 ### ✈️ Metas de Viagens Premium

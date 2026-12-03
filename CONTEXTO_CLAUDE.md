@@ -89,7 +89,7 @@ Atualmente o catálogo possui **9 produtos**:
 | `cadeira-ergonomica`| **Cadeira Ergonômica Presidente Premium** | Escritório & Climatização | R$ 5.899 | **196.633 pts** | Não |
 | `ar-split-18k` | **Ar Condicionado 18.000 BTU** | Escritório & Climatização | R$ 6.699 | **223.300 pts** | Não |
 | `expresso-oster` | **Cafeteira Expresso Super Automática Oster** | Lazer | R$ 6.299 | **209.967 pts** | Não |
-| `cervejeira-premium` | **Cervejeira Premium 100L** | Lazer | R$ 5.499 | **183.300 pts** | Não |
+| `cervejeira-premium` | **Cervejeira Infinity Mul Dig 92L 127V Preto Fischer** | Lazer | R$ 5.499 | **183.300 pts** | Não |
 | `churrasqueira-parrilla`| **Parrilla Gourmet Inox Tijolos Refratários** | Lazer | R$ 7.800 | **260.000 pts** | ⭐ Sim |
 
 ---

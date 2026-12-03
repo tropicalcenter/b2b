@@ -69,7 +69,7 @@ export const INITIAL_CATALOG: Product[] = [
   },
   {
     id: 'cervejeira-premium',
-    name: 'Cervejeira Premium 100L',
+    name: 'Cervejeira Infinity Mul Dig 92L 127V Preto Fischer',
     category: 'Lazer',
     price: 5499,
     description: 'O complemento perfeito para a área gourmet da sua construtora ou celebrações de entrega de chaves.',
