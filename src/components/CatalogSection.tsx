@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Search, MessageSquare, Lock, X } from 'lucide-react';
+import { Search, MessageSquare, Lock, X, Info } from 'lucide-react';
 import { INITIAL_CATALOG, WHATSAPP_LINK, FATOR_CONVERSAO } from '../data';
 import { Product } from '../types';
 
@@ -24,9 +24,13 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
   return (
     <section className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+        <div className="space-y-1.5">
           <h2 className="text-2xl font-black text-white tracking-tight">Catálogo de Resgates Premium</h2>
           <p className="text-xs text-slate-400">Transforme suas compras em ativos de tecnologia e lazer de alto valor</p>
+          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 text-[11px] font-bold">
+            <Info className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Os prêmios estão limitados a 2 (duas) unidades por resgate.</span>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2">
@@ -99,6 +103,9 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                       <span className={`text-2xl font-black ${hasEnoughPoints ? 'text-amber-400' : 'text-slate-500'}`}>{pointsRequired.toLocaleString('pt-BR')}</span>
                       <span className="text-xs text-slate-400 font-bold">pontos</span>
                     </div>
+                    <span className="text-[10px] text-amber-400/80 font-semibold block mt-1">
+                      • Limitado a 2 unidades por resgate
+                    </span>
                   </div>
                 </div>
               </div>
@@ -174,6 +181,9 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                     <span className={`text-3xl font-black ${hasEnoughPoints ? 'text-amber-400' : 'text-slate-500'}`}>{pointsRequired.toLocaleString('pt-BR')}</span>
                     <span className="text-xs text-slate-400 font-bold">pontos</span>
                   </div>
+                  <span className="text-[11px] text-amber-400/90 font-semibold block mt-1.5">
+                    • Prêmio limitado a 2 (duas) unidades por resgate
+                  </span>
                 </div>
 
                 {hasEnoughPoints ? (
