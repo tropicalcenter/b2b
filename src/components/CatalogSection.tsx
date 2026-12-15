@@ -1,7 +1,53 @@
 import { useState, useMemo } from 'react';
-import { Search, MessageSquare, Lock, X, Info } from 'lucide-react';
+import { Search, MessageSquare, Lock, X, Info, Ban } from 'lucide-react';
 import { INITIAL_CATALOG, WHATSAPP_LINK, FATOR_CONVERSAO } from '../data';
 import { Product } from '../types';
+
+function RedeemActionButton({
+  soldOut,
+  hasEnoughPoints,
+  paddingClass,
+}: {
+  soldOut?: boolean;
+  hasEnoughPoints: boolean;
+  paddingClass: string;
+}) {
+  if (soldOut) {
+    return (
+      <button
+        disabled
+        className={`w-full ${paddingClass} bg-red-500/10 text-red-400 text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center space-x-2 cursor-not-allowed border border-red-500/30`}
+      >
+        <Ban className="w-3.5 h-3.5" />
+        <span>Esgotado</span>
+      </button>
+    );
+  }
+
+  if (hasEnoughPoints) {
+    return (
+      <a
+        href={WHATSAPP_LINK}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`w-full ${paddingClass} bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-black uppercase tracking-wider rounded-xl transition duration-300 shadow-lg flex items-center justify-center space-x-2 active:scale-95 hover:shadow-emerald-500/10`}
+      >
+        <MessageSquare className="w-3.5 h-3.5" />
+        <span>Resgatar Prêmio</span>
+      </a>
+    );
+  }
+
+  return (
+    <button
+      disabled
+      className={`w-full ${paddingClass} bg-slate-800/80 text-slate-500 text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center space-x-2 cursor-not-allowed border border-slate-700/30`}
+    >
+      <Lock className="w-3.5 h-3.5" />
+      <span>Pontos Insuficientes</span>
+    </button>
+  );
+}
 
 interface CatalogSectionProps {
   currentPointsBalance: number;
@@ -63,20 +109,25 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
         {filteredProducts.map(product => {
           const pointsRequired = Math.round(product.price / FATOR_CONVERSAO);
           const hasEnoughPoints = currentPointsBalance >= pointsRequired;
+          const isSoldOut = !!product.soldOut;
           
           return (
             <div
               key={product.id}
               onClick={() => setSelectedProduct(product)}
-              className={`bg-slate-900/60 hover:bg-slate-900 border ${product.highlight ? 'border-emerald-500/20' : 'border-slate-800'} hover:border-emerald-500/30 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between group shadow-lg cursor-pointer ${!hasEnoughPoints ? 'opacity-90' : ''}`}
+              className={`bg-slate-900/60 hover:bg-slate-900 border ${isSoldOut ? 'border-red-500/20 opacity-85' : product.highlight ? 'border-emerald-500/20' : 'border-slate-800'} hover:border-emerald-500/30 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between group shadow-lg cursor-pointer ${!hasEnoughPoints && !isSoldOut ? 'opacity-90' : ''}`}
             >
               <div className="h-44 overflow-hidden relative bg-slate-950">
                 <img 
                   src={product.image} 
                   alt={product.name}
-                  className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-80 ${!hasEnoughPoints ? 'grayscale-[30%]' : ''}`}
+                  className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ${isSoldOut ? 'grayscale opacity-50' : `opacity-80 ${!hasEnoughPoints ? 'grayscale-[30%]' : ''}`}`}
                 />
-                {product.highlight && (
+                {isSoldOut ? (
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-red-600/90 text-white text-[10px] font-black tracking-wider uppercase border border-red-400/50 rounded shadow-lg">
+                    Esgotado
+                  </span>
+                ) : product.highlight && (
                   <span className="absolute top-3 left-3 px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold tracking-wider uppercase border border-emerald-500/40 rounded">
                     Destaque B2B
                   </span>
@@ -100,7 +151,7 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                   <div>
                     <span className="text-[10px] text-slate-500 block uppercase font-bold tracking-wider mb-0.5">Valor em Pontos</span>
                     <div className="flex items-baseline space-x-1">
-                      <span className={`text-2xl font-black ${hasEnoughPoints ? 'text-amber-400' : 'text-slate-500'}`}>{pointsRequired.toLocaleString('pt-BR')}</span>
+                      <span className={`text-2xl font-black ${isSoldOut ? 'text-slate-500 line-through' : hasEnoughPoints ? 'text-amber-400' : 'text-slate-500'}`}>{pointsRequired.toLocaleString('pt-BR')}</span>
                       <span className="text-xs text-slate-400 font-bold">pontos</span>
                     </div>
                     <span className="text-[10px] text-amber-400/80 font-semibold block mt-1">
@@ -111,25 +162,11 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
               </div>
 
               <div className="px-5 pb-5 pt-1" onClick={(e) => e.stopPropagation()}>
-                {hasEnoughPoints ? (
-                  <a
-                    href={WHATSAPP_LINK}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-black uppercase tracking-wider rounded-xl transition duration-300 shadow-lg flex items-center justify-center space-x-2 active:scale-95 hover:shadow-emerald-500/10"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Resgatar Prêmio</span>
-                  </a>
-                ) : (
-                  <button
-                    disabled
-                    className="w-full py-2.5 bg-slate-800/80 text-slate-500 text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center space-x-2 cursor-not-allowed border border-slate-700/30"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Pontos Insuficientes</span>
-                  </button>
-                )}
+                <RedeemActionButton
+                  soldOut={isSoldOut}
+                  hasEnoughPoints={hasEnoughPoints}
+                  paddingClass="py-2.5"
+                />
               </div>
             </div>
           );
@@ -139,6 +176,7 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
       {selectedProduct && (() => {
         const pointsRequired = Math.round(selectedProduct.price / FATOR_CONVERSAO);
         const hasEnoughPoints = currentPointsBalance >= pointsRequired;
+        const isSoldOut = !!selectedProduct.soldOut;
 
         return (
           <div
@@ -153,7 +191,7 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                 <img
                   src={selectedProduct.image}
                   alt={selectedProduct.name}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full object-cover ${isSoldOut ? 'grayscale opacity-55' : ''}`}
                 />
                 <button
                   onClick={() => setSelectedProduct(null)}
@@ -161,7 +199,11 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                 >
                   <X className="w-4 h-4" />
                 </button>
-                {selectedProduct.highlight && (
+                {isSoldOut ? (
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-red-600/90 text-white text-[10px] font-black tracking-wider uppercase border border-red-400/50 rounded shadow-lg">
+                    Esgotado
+                  </span>
+                ) : selectedProduct.highlight && (
                   <span className="absolute top-3 left-3 px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold tracking-wider uppercase border border-emerald-500/40 rounded">
                     Destaque B2B
                   </span>
@@ -178,7 +220,7 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                 <div className="pt-2 border-t border-slate-800/80">
                   <span className="text-[10px] text-slate-500 block uppercase font-bold tracking-wider mb-0.5">Valor em Pontos</span>
                   <div className="flex items-baseline space-x-1">
-                    <span className={`text-3xl font-black ${hasEnoughPoints ? 'text-amber-400' : 'text-slate-500'}`}>{pointsRequired.toLocaleString('pt-BR')}</span>
+                    <span className={`text-3xl font-black ${isSoldOut ? 'text-slate-500 line-through' : hasEnoughPoints ? 'text-amber-400' : 'text-slate-500'}`}>{pointsRequired.toLocaleString('pt-BR')}</span>
                     <span className="text-xs text-slate-400 font-bold">pontos</span>
                   </div>
                   <span className="text-[11px] text-amber-400/90 font-semibold block mt-1.5">
@@ -186,25 +228,11 @@ export function CatalogSection({ currentPointsBalance }: CatalogSectionProps) {
                   </span>
                 </div>
 
-                {hasEnoughPoints ? (
-                  <a
-                    href={WHATSAPP_LINK}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-black uppercase tracking-wider rounded-xl transition duration-300 shadow-lg flex items-center justify-center space-x-2 active:scale-95 hover:shadow-emerald-500/10"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Resgatar Prêmio</span>
-                  </a>
-                ) : (
-                  <button
-                    disabled
-                    className="w-full py-3 bg-slate-800/80 text-slate-500 text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center space-x-2 cursor-not-allowed border border-slate-700/30"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Pontos Insuficientes</span>
-                  </button>
-                )}
+                <RedeemActionButton
+                  soldOut={isSoldOut}
+                  hasEnoughPoints={hasEnoughPoints}
+                  paddingClass="py-3"
+                />
               </div>
             </div>
           </div>

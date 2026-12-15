@@ -21,6 +21,7 @@ export const INITIAL_CATALOG: Product[] = [
     description: 'Desempenho extraordinário para orçamentos complexos e renderização de projetos BIM em qualquer lugar.',
     image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80',
     highlight: false,
+    soldOut: true,
   },
   {
     id: 'smart-tv-75',
@@ -75,6 +76,7 @@ export const INITIAL_CATALOG: Product[] = [
     description: 'O complemento perfeito para a área gourmet da sua construtora ou celebrações de entrega de chaves.',
     image: 'https://imgur.com/d67X0an.jpeg',
     highlight: false,
+    soldOut: true,
   },
   {
     id: 'churrasqueira-parrilla',

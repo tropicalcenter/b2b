@@ -39,6 +39,7 @@ export interface Product {
   description: string;
   image: string;
   highlight: boolean;
+  soldOut?: boolean;
 }
 
 export interface TripDestination {
