@@ -91,6 +91,11 @@ Atualmente o catálogo possui **9 produtos**:
 | `expresso-oster` | **Cafeteira Expresso Super Automática Oster** | Lazer | R$ 6.299 | **209.967 pts** | Não |
 | `cervejeira-premium` | **Cervejeira Infinity Mul Dig 92L 127V Preto Fischer** | Lazer | R$ 5.499 | **183.300 pts** | Não |
 | `churrasqueira-parrilla`| **Parrilla Gourmet Inox Tijolos Refratários** | Lazer | R$ 7.800 | **260.000 pts** | ⭐ Sim |
+| `lavadora-bosch-ghp180`| **Lavadora de Alta Pressão GHP 180 127V Bosch** | Ferramentas & Manutenção | R$ 2.100 | **70.000 pts** | ⭐ Sim |
+| `air-fryer-philco-paf40a`| **Air Fryer Philco PAF40A** | Eletrodomésticos | R$ 809,43 | **26.981 pts** | Não |
+| `aspirador-philco-pas4000v`| **Aspirador de Pó Philco PAS4000V** | Eletrodomésticos | R$ 780,45 | **26.015 pts** | Não |
+| `liquidificador-portatil-philco-plq01a`| **Liquidificador Portátil Philco PLQ01A** | Eletrodomésticos | R$ 825,72 | **27.524 pts** | Não |
+| `batedeira-britania-bbp760p`| **Batedeira Britânia BBP760P** | Eletrodomésticos | R$ 907,50 | **30.250 pts** | Não |
 
 ---
 

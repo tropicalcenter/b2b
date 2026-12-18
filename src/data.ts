@@ -95,6 +95,42 @@ export const INITIAL_CATALOG: Product[] = [
     description: 'Alta performance para limpeza de equipamentos, veículos e canteiros de obra com a qualidade e durabilidade Bosch.',
     image: 'https://www.dutramaquinas.com.br/shared/img/produto/alta/485218_lavadora_de_alta_pressao_1800_libras_com_acessorios_ghp_180.jpg',
     highlight: true,
+  },
+  {
+    id: 'air-fryer-philco-paf40a',
+    name: 'Air Fryer Philco PAF40A',
+    category: 'Eletrodomésticos',
+    price: 809.43,
+    description: 'Fritadeira elétrica sem óleo com capacidade de 4L, visor glass com luz interna e revestimento antiaderente Redstone.',
+    image: 'https://philco.vtexassets.com/arquivos/ids/253093/PAF40A_V0_0000.jpg?v=638760802190170000',
+    highlight: false,
+  },
+  {
+    id: 'aspirador-philco-pas4000v',
+    name: 'Aspirador de Pó Philco PAS4000V',
+    category: 'Eletrodomésticos',
+    price: 780.45,
+    description: 'Aspirador vertical e portátil 2 em 1 com tecnologia ciclônica de alta potência e reservatório de 2 litros.',
+    image: 'https://philco.vtexassets.com/arquivos/ids/288026-800-450?v=639269087928200000&width=800&height=450&aspect=true',
+    highlight: false,
+  },
+  {
+    id: 'liquidificador-portatil-philco-plq01a',
+    name: 'Liquidificador Portátil Philco PLQ01A',
+    category: 'Eletrodomésticos',
+    price: 825.72,
+    description: 'Blender sem fio recarregável via USB-C com 6 lâminas em aço inox e capacidade total de 700ml para levar onde quiser.',
+    image: 'https://fastshopbr.vtexassets.com/arquivos/ids/4695479/17761600873093.jpg?v=639130950049370000',
+    highlight: false,
+  },
+  {
+    id: 'batedeira-britania-bbp760p',
+    name: 'Batedeira Britânia BBP760P',
+    category: 'Eletrodomésticos',
+    price: 907.50,
+    description: 'Batedeira planetária Power Plus Turbo com 12 velocidades, tigela de 4,5L e 4 batedores para massas leves e pesadas.',
+    image: 'https://sac.britania.com.br/marketing/batedeira_BBP760P/assets/images/img/img1.png',
+    highlight: false,
   }
 ];
 

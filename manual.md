@@ -128,6 +128,11 @@ O cálculo de conversão entre valor em Reais (R$) e Pontos é definido pela con
 | **Lazer** | Cafeteira Expresso Super Automática Oster | 209.967 pts | Não |
 | **Lazer** | Cervejeira Infinity Mul Dig 92L 127V Preto Fischer | 183.300 pts | Não |
 | **Lazer** | Parrilla Gourmet Inox com Tijolos Refratários | 260.000 pts | ⭐ Sim |
+| **Ferramentas & Manutenção** | Lavadora de Alta Pressão GHP 180 127V Bosch | 70.000 pts | ⭐ Sim |
+| **Eletrodomésticos** | Air Fryer Philco PAF40A | 26.981 pts | Não |
+| **Eletrodomésticos** | Aspirador de Pó Philco PAS4000V | 26.015 pts | Não |
+| **Eletrodomésticos** | Liquidificador Portátil Philco PLQ01A | 27.524 pts | Não |
+| **Eletrodomésticos** | Batedeira Britânia BBP760P | 30.250 pts | Não |
 
 ### ✈️ Metas de Viagens Premium
 | Destino | Subtítulo | Meta de Faturamento | Duração | Categoria |
