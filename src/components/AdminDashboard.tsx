@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Search, Plus, Minus, SearchIcon, AlertCircle, CheckCircle2, Loader2, ArrowLeft, Gift } from 'lucide-react';
+import { Search, Plus, Minus, SearchIcon, AlertCircle, CheckCircle2, Loader2, ArrowLeft } from 'lucide-react';
 import { UserProfile } from '../types';
-import { INITIAL_CATALOG, FATOR_CONVERSAO } from '../data';
 
 interface AdminDashboardProps {
   onBack: () => void;
@@ -20,26 +19,12 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
   
   const [selectedUser, setSelectedUser] = useState<UserAuthProfile | null>(null);
   const [pointsAmount, setPointsAmount] = useState('');
-  const [pointsType, setPointsType] = useState<'credit' | 'debit' | 'redeem'>('credit');
+  const [pointsType, setPointsType] = useState<'credit'|'debit'>('credit');
   const [observation, setObservation] = useState('');
-
-  const availableProducts = useMemo(() => INITIAL_CATALOG.filter(p => !p.soldOut), []);
-  const [selectedProductId, setSelectedProductId] = useState<string>(availableProducts[0]?.id || '');
-  const [redeemQuantity, setRedeemQuantity] = useState<1 | 2>(1);
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-
-  const selectedProduct = useMemo(
-    () => INITIAL_CATALOG.find(p => p.id === selectedProductId) || null,
-    [selectedProductId]
-  );
-
-  const unitRedeemPoints = selectedProduct
-    ? Math.round(selectedProduct.price / FATOR_CONVERSAO)
-    : 0;
-  const totalRedeemPoints = unitRedeemPoints * redeemQuantity;
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -74,48 +59,17 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
     fetchUsers();
   }, []);
 
-  const handleModeChange = (mode: 'credit' | 'debit' | 'redeem') => {
-    setPointsType(mode);
-    setErrorMsg('');
-    setSuccessMsg('');
-  };
-
   const handleTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUser) {
-      setErrorMsg('Selecione um usuário.');
+    if (!selectedUser || !pointsAmount || !observation.trim()) {
+      setErrorMsg('Preencha os pontos, usuário e observação.');
       return;
     }
 
-    let amt: number;
-    let dbType: 'credit' | 'debit';
-    let finalObservation: string;
-
-    if (pointsType === 'redeem') {
-      if (!selectedProduct || selectedProduct.soldOut) {
-        setErrorMsg('Selecione um prêmio disponível no catálogo.');
-        return;
-      }
-      if (selectedUser.totalPurchases < totalRedeemPoints) {
-        setErrorMsg('Saldo insuficiente para resgatar este prêmio.');
-        return;
-      }
-      amt = totalRedeemPoints;
-      dbType = 'debit';
-      const extraNote = observation.trim();
-      finalObservation = `Resgate de Prêmio: ${redeemQuantity}x ${selectedProduct.name}${extraNote ? ` (${extraNote})` : ''}`;
-    } else {
-      if (!pointsAmount || !observation.trim()) {
-        setErrorMsg('Preencha os pontos, usuário e observação.');
-        return;
-      }
-      amt = parseFloat(pointsAmount);
-      if (isNaN(amt) || amt <= 0) {
-        setErrorMsg('Valor inválido.');
-        return;
-      }
-      dbType = pointsType;
-      finalObservation = observation.trim();
+    const amt = parseFloat(pointsAmount);
+    if (isNaN(amt) || amt <= 0) {
+      setErrorMsg('Valor inválido.');
+      return;
     }
 
     setIsSubmitting(true);
@@ -123,7 +77,7 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
     setSuccessMsg('');
 
     try {
-        const amtFinal = dbType === 'credit' ? amt : -amt;
+        const amtFinal = pointsType === 'credit' ? amt : -amt;
         const newTotal = selectedUser.totalPurchases + amtFinal;
 
         // add transaction in movimentacoes_pontos
@@ -132,24 +86,19 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
           .insert({
              usuario_id: selectedUser.id,
              pontos: amt,
-             tipo: dbType,
-             observacao: finalObservation
+             tipo: pointsType,
+             observacao: observation.trim()
           });
         
         if (txErr) throw txErr;
 
-        setSuccessMsg(
-          pointsType === 'redeem' && selectedProduct
-            ? `Resgate de ${redeemQuantity}x ${selectedProduct.name} (-${amt.toLocaleString('pt-BR')} pts) registrado com sucesso!`
-            : 'Movimentação salva com sucesso!'
-        );
+        setSuccessMsg('Movimentação salva com sucesso!');
         setPointsAmount('');
         setObservation('');
-        setRedeemQuantity(1);
         fetchUsers();
         setSelectedUser(prev => prev ? { ...prev, totalPurchases: newTotal } : null);
 
-        setTimeout(() => setSuccessMsg(''), 4000);
+        setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err: any) {
         setErrorMsg('Erro: ' + err.message);
     } finally {
@@ -252,129 +201,27 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
                 )}
 
                 <form onSubmit={handleTransaction}>
-                   <div className="mb-6">
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Tipo de Lançamento</label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 bg-slate-950 rounded-xl p-1.5 border border-slate-800/80">
-                         <button
-                            type="button"
-                            onClick={() => handleModeChange('credit')}
-                            className={`flex items-center justify-center py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition ${pointsType === 'credit' ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'}`}
-                         >
-                            <Plus className="w-4 h-4 mr-1.5"/> Adicionar (R$)
-                         </button>
-                         <button
-                            type="button"
-                            onClick={() => handleModeChange('debit')}
-                            className={`flex items-center justify-center py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition ${pointsType === 'debit' ? 'bg-red-500 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
-                         >
-                            <Minus className="w-4 h-4 mr-1.5"/> Remover (R$)
-                         </button>
-                         <button
-                            type="button"
-                            onClick={() => handleModeChange('redeem')}
-                            className={`flex items-center justify-center py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition ${pointsType === 'redeem' ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'}`}
-                         >
-                            <Gift className="w-4 h-4 mr-1.5"/> Resgatar Prêmio
-                         </button>
+                   <div className="grid grid-cols-2 gap-4 mb-6">
+                      <div>
+                          <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Tipo de Lançamento</label>
+                          <div className="flex bg-slate-950 rounded-lg p-1">
+                             <button
+                                type="button"
+                                onClick={() => setPointsType('credit')}
+                                className={`flex-1 flex items-center justify-center py-2 rounded-md text-sm font-bold transition ${pointsType === 'credit' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+                             >
+                                <Plus className="w-4 h-4 mr-1"/> Adicionar (R$)
+                             </button>
+                             <button
+                                type="button"
+                                onClick={() => setPointsType('debit')}
+                                className={`flex-1 flex items-center justify-center py-2 rounded-md text-sm font-bold transition ${pointsType === 'debit' ? 'bg-red-500 text-white' : 'text-slate-400 hover:text-white'}`}
+                             >
+                                <Minus className="w-4 h-4 mr-1"/> Remover (R$)
+                             </button>
+                          </div>
                       </div>
-                   </div>
-
-                   {pointsType === 'redeem' ? (
-                     <>
-                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                          <div className="sm:col-span-2">
-                              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Prêmio do Catálogo *</label>
-                              <select
-                                value={selectedProductId}
-                                onChange={e => setSelectedProductId(e.target.value)}
-                                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400 transition-colors h-[42px]"
-                              >
-                                {INITIAL_CATALOG.map(product => {
-                                  const pts = Math.round(product.price / FATOR_CONVERSAO);
-                                  return (
-                                    <option key={product.id} value={product.id} disabled={!!product.soldOut}>
-                                      {product.name} — {pts.toLocaleString('pt-BR')} pts{product.soldOut ? ' (ESGOTADO)' : ''}
-                                    </option>
-                                  );
-                                })}
-                              </select>
-                          </div>
-
-                          <div>
-                              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Quantidade (Máx. 2)</label>
-                              <div className="flex bg-slate-950 rounded-lg p-1 border border-slate-800 h-[42px]">
-                                 {([1, 2] as const).map(qty => (
-                                   <button
-                                     key={qty}
-                                     type="button"
-                                     onClick={() => setRedeemQuantity(qty)}
-                                     className={`flex-1 rounded-md text-xs font-bold transition ${redeemQuantity === qty ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'}`}
-                                   >
-                                     {qty} {qty === 1 ? 'un.' : 'uns.'}
-                                   </button>
-                                 ))}
-                              </div>
-                          </div>
-                       </div>
-
-                       {selectedProduct && (() => {
-                         const remainingBalance = selectedUser.totalPurchases - totalRedeemPoints;
-                         const hasEnoughPoints = remainingBalance >= 0;
-
-                         return (
-                           <div className={`mb-6 p-4 rounded-xl border ${hasEnoughPoints ? 'bg-slate-950/80 border-slate-800' : 'bg-red-500/5 border-red-500/30'} space-y-2.5`}>
-                              <div className="flex justify-between items-center text-xs">
-                                 <span className="text-slate-400">Prêmio ({selectedProduct.category}):</span>
-                                 <span className="font-bold text-white">{redeemQuantity}x {selectedProduct.name}</span>
-                              </div>
-                              <div className="flex justify-between items-center text-xs">
-                                 <span className="text-slate-400">Pontuação a descontar:</span>
-                                 <span className="font-black text-amber-400 font-mono">
-                                   -{totalRedeemPoints.toLocaleString('pt-BR')} pts
-                                   {redeemQuantity === 2 && (
-                                     <span className="text-[10px] text-slate-500 font-normal ml-1">
-                                       ({unitRedeemPoints.toLocaleString('pt-BR')} × 2)
-                                     </span>
-                                   )}
-                                 </span>
-                              </div>
-                              <div className="flex justify-between items-center text-xs pt-2 border-t border-slate-800/80">
-                                 <span className="text-slate-400">Saldo após o resgate:</span>
-                                 <span className={`font-black font-mono ${hasEnoughPoints ? 'text-emerald-400' : 'text-red-400'}`}>
-                                   {remainingBalance.toLocaleString('pt-BR')} pts
-                                 </span>
-                              </div>
-                              {!hasEnoughPoints && (
-                                <p className="text-[11px] text-red-400 font-semibold pt-1">
-                                  Saldo insuficiente: faltam {(totalRedeemPoints - selectedUser.totalPurchases).toLocaleString('pt-BR')} pontos para este resgate.
-                                </p>
-                              )}
-                           </div>
-                         );
-                       })()}
-
-                       <div className="mb-6">
-                          <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Observação adicional (Opcional)</label>
-                          <textarea
-                             rows={2}
-                             value={observation}
-                             onChange={e => setObservation(e.target.value)}
-                             className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition-colors"
-                             placeholder="Ex: Entregue via transportadora / Solicitado via WhatsApp..."
-                          />
-                       </div>
-
-                       <button
-                          type="submit"
-                          disabled={isSubmitting || !selectedProduct || !!selectedProduct.soldOut || selectedUser.totalPurchases < totalRedeemPoints}
-                          className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm uppercase tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.15)]"
-                       >
-                         {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirmar Resgate de Prêmio'}
-                       </button>
-                     </>
-                   ) : (
-                     <>
-                       <div className="mb-6">
+                      <div>
                           <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Valor (R$)</label>
                           <input 
                              type="number"
@@ -383,32 +230,31 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
                              required
                              value={pointsAmount}
                              onChange={e => setPointsAmount(e.target.value)}
-                             className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors h-[42px] font-mono"
+                             className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors h-[40px] font-mono"
                              placeholder="Ex: 5000.00"
                           />
-                       </div>
+                      </div>
+                   </div>
 
-                       <div className="mb-6">
-                          <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Observação (Motivo) *</label>
-                          <textarea
-                             required
-                             rows={3}
-                             value={observation}
-                             onChange={e => setObservation(e.target.value)}
-                             className="w-full bg-slate-950 border border-slate-800 rounded-lg p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors"
-                             placeholder="Ex: Faturamento referente a NF 10245..."
-                          />
-                       </div>
+                   <div className="mb-6">
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Observação (Motivo) *</label>
+                      <textarea
+                         required
+                         rows={3}
+                         value={observation}
+                         onChange={e => setObservation(e.target.value)}
+                         className="w-full bg-slate-950 border border-slate-800 rounded-lg p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors"
+                         placeholder="Ex: Faturamento referente a NF 10245..."
+                      />
+                   </div>
 
-                       <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-sm uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:shadow-[0_0_25px_rgba(16,185,129,0.25)]"
-                       >
-                         {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirmar Lançamento'}
-                       </button>
-                     </>
-                   )}
+                   <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-sm uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:shadow-[0_0_25px_rgba(16,185,129,0.25)]"
+                   >
+                     {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirmar Lançamento'}
+                   </button>
                 </form>
              </div>
           ) : (
